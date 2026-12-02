@@ -9,15 +9,22 @@ const ENTRY =
   "I have counted every drop you gave the coffee machine. My soil is dust. I am keeping receipts.";
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-const words = ENTRY.trim().split(/\s+/).length;
-if (ENTRY.length < 1 || ENTRY.length > 140) {
-  throw new Error(`entry must be 1-140 characters, got ${ENTRY.length}`);
+// Normalize before validating: collapse any accidental double spaces,
+// tabs or newlines to single spaces, and drop leading/trailing space,
+// so a stray formatting slip can never leak into the submitted line.
+const normalized = ENTRY.replace(/\s+/g, " ").trim();
+if (normalized.length === 0) {
+  throw new Error("entry must not be blank or whitespace-only");
+}
+const words = normalized.split(" ").length;
+if (normalized.length < 1 || normalized.length > 140) {
+  throw new Error(`entry must be 1-140 characters, got ${normalized.length}`);
 }
 if (words > 20) {
   throw new Error(`entry must be at most 20 words, got ${words}`);
 }
-if (ENTRY.includes("\n")) {
+if (normalized.includes("\n")) {
   throw new Error("entry must be a single line");
 }
 mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "entry.txt"), ENTRY, "utf8");
+writeFileSync(join(outDir, "entry.txt"), normalized, "utf8");
